@@ -88,6 +88,35 @@
   /* short phones (e.g. iPhone SE): a slightly smaller garland so the words keep their room */
   @media (max-width:639px) and (max-aspect-ratio:10/17){ }
   @media (max-width:639px) and (min-aspect-ratio:10/18){ .garland{left:-12%;width:124%} .names{font-size:clamp(42px,12vw,60px)} .words{padding-bottom:calc(26px + env(safe-area-inset-bottom))} }
+  /* opening cover in the invite's own style: paper doors dressed with watercolor flowers; its tap starts the music */
+  .cover{position:fixed;inset:0;z-index:40;cursor:pointer;outline:none;-webkit-tap-highlight-color:transparent;overflow:hidden}
+  .cover .door{position:absolute;top:0;bottom:0;width:50.5%;overflow:hidden;background:var(--paper) url(paper.webp) repeat;background-size:256px;
+    transition:transform 1.3s cubic-bezier(.65,0,.25,1);will-change:transform}
+  .cover .door.l{left:0;box-shadow:inset -12px 0 20px -16px rgba(110,60,40,.4)}
+  .cover .door.r{right:0;box-shadow:inset 12px 0 20px -16px rgba(110,60,40,.4)}
+  .cover .door img{position:absolute;height:auto;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+  .cover .door img.sway{transform-origin:50% 0;animation:csway 5s ease-in-out infinite alternate}
+  @keyframes csway{from{rotate:-2.5deg}to{rotate:2.5deg}}
+  .cover .face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:30px 24px calc(30px + env(safe-area-inset-bottom));transition:opacity .5s ease,transform .7s ease}
+  .cover .pre{font-style:italic;font-size:clamp(17px,4.6vw,22px);color:var(--ink-soft);letter-spacing:.02em;margin:8vh 0 10px}
+  .cover .nm{font-family:"Ballet",cursive;font-size:clamp(50px,14.5vw,82px);line-height:1.08;color:var(--ink);font-weight:400}
+  .cover .amp{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:40px;line-height:1;color:#a17c55;margin:-4px 0 -8px}
+  .cover .wreath{position:relative;width:170px;height:170px;margin:26px 0 22px;animation:wbreath 3.2s ease-in-out infinite}
+  .cover .wreath img{position:absolute;left:50%;top:50%;height:auto;pointer-events:none;-webkit-touch-callout:none}
+  .cover .wreath .rg{width:78px;transform:translate(-50%,-50%);filter:drop-shadow(0 2px 3px rgba(120,80,40,.3))}
+  @keyframes wbreath{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  .cover .tap{font-family:"Cormorant SC",serif;font-weight:600;font-size:14.5px;letter-spacing:.32em;color:var(--wine);animation:tapFade 2.6s ease-in-out infinite}
+  .cover .tap::before,.cover .tap::after{content:"";display:inline-block;width:26px;height:1px;background:rgba(166,124,74,.6);vertical-align:.32em;margin:0 12px}
+  @keyframes tapFade{0%,100%{opacity:.5}50%{opacity:1}}
+  .cover .petal{position:absolute;top:-40px;height:auto;pointer-events:none;opacity:.9;animation:cfall linear infinite}
+  @keyframes cfall{from{transform:translate3d(0,0,0) rotate(0)}to{transform:translate3d(var(--dx),112vh,0) rotate(var(--rot))}}
+  .cover.open .face,.cover.open .petal{opacity:0;transform:scale(1.04)}
+  .cover.open .door.l{transform:translateX(-102%)}
+  .cover.open .door.r{transform:translateX(102%)}
+  .cover.open{pointer-events:none}
+  @media (prefers-reduced-motion:reduce){.cover *{animation:none!important}}
+  @media (orientation:landscape) and (max-height:540px){ .cover .pre{margin-top:0} .cover .wreath{width:120px;height:120px;margin:6px 0} .cover .nm{font-size:44px} }
   /* music */
   .music{position:fixed;z-index:20;top:calc(12px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));
     width:46px;height:46px;border-radius:50%;border:1.5px solid #c39a5e;background:rgba(252,249,244,.97);
@@ -122,6 +151,61 @@
 <noscript><style>.words .in{opacity:1!important}.rule{transform:none!important}</style></noscript>
 </head>
 <body>
+<div class="cover" id="cover" role="button" tabindex="0" aria-label="Open the invitation">
+  <div class="door l" id="doorL"></div><div class="door r" id="doorR"></div>
+  <div class="face">
+    <p class="pre">you are invited to the engagement of</p>
+    <p class="nm">Omar</p>
+    <p class="amp">&amp;</p>
+    <p class="nm">Yasmeen</p>
+    <div class="wreath" id="wreath"><img class="rg" src="img/rings.webp" alt="" width="520" height="329"></div>
+    <p class="tap">Tap to open</p>
+  </div>
+</div>
+<script>
+/* dress the cover: flowers on the doors (they part with the doors), a wreath round the rings, petals drifting */
+(() => {
+  const put = (box, s, css, cls) => { const i = new Image(); i.src = 'img/' + s + '.webp'; i.alt = ''; if (cls) i.className = cls; i.style.cssText = css; box.appendChild(i); return i; };
+  const L = document.getElementById('doorL'), R = document.getElementById('doorR');
+  // [sprite, side offset vw, top or bottom, width vw, rotate, sways, flip]
+  const top = [
+    ['hang-euca', 10, 'top:-2vw', 15, 0, 1], ['hang-sage', 30, 'top:-2vw', 17, 0, 1], ['fern', 2, 'top:-4vw', 15, -8, 1],
+    ['leaf-sage', 20, 'top:8vw', 18, 40], ['leaf-olive', 33, 'top:4vw', 16, 150],
+    ['rose-wine', -9, 'top:-9vw', 30, -12], ['peony-blush', 15, 'top:-10vw', 25, 18], ['rose-peach', 33, 'top:-7vw', 19, 30],
+    ['bl-peach', 9, 'top:13vw', 12, 0], ['bl-blush', 35, 'top:10vw', 9, 20], ['bl-rose', 25, 'top:12vw', 8, -15]];
+  const bottom = [
+    ['leaf-olive', 6, 'bottom:13vw', 20, -30], ['sprig-sage', 24, 'bottom:-3vw', 12, 12], ['rose-terra', -8, 'bottom:-10vw', 28, 10],
+    ['bl-rose', 17, 'bottom:6vw', 11, -10], ['peony-mauve', 26, 'bottom:-12vw', 22, -20]];
+  const vw = v => `min(${v}vw, ${v * 4.6}px)`;   // stay sensible on wide screens
+  [L, R].forEach((door, k) => {
+    const side = k ? 'right' : 'left', flip = k ? ' scaleX(-1)' : '';
+    [...top, ...bottom].forEach(([s, x, y, w, r, sway], j) => {
+      const [yk, yv] = y.split(':');
+      const shift = k ? (j % 3) - 1 : 0;   // the right side isn't a perfect mirror
+      put(door, s, `${side}:${vw(x + shift * 2)};${yk}:${yv.replace(/(-?[\d.]+)vw/, (m, n) => vw(+n))};width:${vw(w)};transform:rotate(${k ? -r : r}deg)${flip};${sway ? 'animation-delay:-' + (j * .7) + 's' : ''}`, sway ? 'sway' : '');
+    });
+  });
+  // a small wreath round the rings
+  const wr = document.getElementById('wreath');
+  const leaves = ['leaf-sage', 'leaf-olive'], N = 14;
+  for (let i = 0; i < N; i++) {      // a ring of leaves, all running the same way round
+    const a = i / N * 360;
+    put(wr, leaves[i % 2], `width:40px;transform:translate(-50%,-50%) rotate(${a}deg) translateX(66px) rotate(${i % 2 ? 100 : 80}deg)`);
+  }
+  const blooms = [['rose-blush', 38], ['bl-peach', 26], ['peony-blush', 34], ['bl-rose', 22], ['rose-peach', 32], ['anemone', 26], ['rose-mauve', 30], ['bl-blush', 22]];
+  blooms.forEach(([s, w], i) => {
+    const a = i / blooms.length * 360 + 20;
+    put(wr, s, `width:${w}px;transform:translate(-50%,-50%) rotate(${a}deg) translateX(64px) rotate(${-a + i * 37}deg)`);
+  });
+  // petals drifting down the cover
+  const cover = document.getElementById('cover');
+  const petals = ['petal-0-rose', 'petal-1-blush', 'petal-2-peach', 'petal-5-mauve', 'petal-6-apricot', 'bl-blush', 'petal-8-blush', 'bl-peach'];
+  petals.forEach((s, i) => {
+    const d = 9 + Math.random() * 6;
+    put(cover, s, `left:${5 + i * 12 + Math.random() * 6}%;width:${s.startsWith('bl') ? 22 : 16}px;--dx:${(Math.random() * 80 - 40).toFixed(0)}px;--rot:${(Math.random() * 500 - 250).toFixed(0)}deg;animation-duration:${d.toFixed(1)}s;animation-delay:-${(Math.random() * d).toFixed(1)}s`, 'petal');
+  });
+})();
+</script>
 <main class="card" id="card">
   <div class="garland" id="garland" aria-hidden="true"></div>
   <div class="fall" id="fall" aria-hidden="true"></div>
@@ -193,6 +277,7 @@ const DATA = {"items":[{"s":"hang-sage","k":"h","x":18,"y":10,"w":133.0,"r":6},{
   evs.forEach(n => document.addEventListener(n, first, true));
   btn.addEventListener('click', () => { btn.dataset.muted = want ? '' : '1'; off(); });
   // some browsers do allow it straight away
+  window.inviteMusic = { play };
   const tryAuto = () => { if (want) return; const p = a.play(); if (p && p.then) p.then(() => { want = true; setUI(true); fadeTo(TARGET, 2500); off(); }, () => {}); };
   tryAuto(); a.addEventListener('canplay', tryAuto, { once: true });
   setTimeout(() => { btn.classList.add('show'); if (!want) hint.classList.add('show'); }, 900);
@@ -211,7 +296,7 @@ const DATA = {"items":[{"s":"hang-sage","k":"h","x":18,"y":10,"w":133.0,"r":6},{
     const cal = document.getElementById('calBtn'); cal.href = 'https://calendar.google.com/calendar/render?' + q; cal.removeAttribute('download');
   }
 })();
-(() => {
+window.startInvite = () => {
   const card = document.getElementById('card'), gEl = document.getElementById('garland'), layer = document.getElementById('fall');
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -508,6 +593,22 @@ const DATA = {"items":[{"s":"hang-sage","k":"h","x":18,"y":10,"w":133.0,"r":6},{
   }
   if (reduce) { drawGarland(99); drawWords(99); }
   else requestAnimationFrame(frame);
+};
+/* ---------- one tap on the cover: doors part, music starts, the invitation blooms ---------- */
+(() => {
+  const cover = document.getElementById('cover');
+  DATA.items.forEach(e => { const i = new Image(); i.src = 'img/' + e.s + '.webp'; });   // fetch while they look at the cover
+  let opened = false;
+  function open(e) {
+    if (opened) return; opened = true;
+    window.inviteMusic.play();                       // inside the tap, so phones allow the sound
+    if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) {}
+    cover.classList.add('open');
+    setTimeout(() => window.startInvite(), 350);
+    setTimeout(() => cover.remove(), 1600);
+  }
+  cover.addEventListener('click', open);
+  cover.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(e); } });
 })();
 </script>
 </body>

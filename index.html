@@ -236,7 +236,7 @@
     </div>
   </section>
 </main>
-<audio id="song" src="music.m4a" preload="auto" loop playsinline></audio>
+<audio id="song" src="el-leila.m4a" preload="auto" loop playsinline></audio>
 <button class="music" id="music" type="button" aria-label="Play music" aria-pressed="false">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
   <span class="bars"><i></i><i></i><i></i><i></i></span>
@@ -248,7 +248,7 @@ const DATA = {"items":[{"s":"hang-sage","k":"h","x":18,"y":10,"w":133.0,"r":6},{
 /* ---------- background music: starts with the guest's first touch (browsers don't allow sound before that) ---------- */
 (() => {
   const a = document.getElementById('song'), btn = document.getElementById('music'), hint = document.getElementById('mhint');
-  const TARGET = .55; let want = false, fadeId = 0, wasPlaying = false;
+  const TARGET = .45; let want = false, fadeId = 0, wasPlaying = false;
   a.volume = 0;
   function fadeTo(v, ms, done) {
     const id = ++fadeId, from = a.volume, t0 = performance.now();

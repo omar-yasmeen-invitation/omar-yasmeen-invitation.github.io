@@ -193,9 +193,10 @@ const DATA = {"items":[{"s":"hang-sage","k":"h","x":18,"y":10,"w":133.0,"r":6},{
   evs.forEach(n => document.addEventListener(n, first, true));
   btn.addEventListener('click', () => { btn.dataset.muted = want ? '' : '1'; off(); });
   // some browsers do allow it straight away
-  setTimeout(() => { const p = a.play(); if (p && p.then) p.then(() => { want = true; setUI(true); fadeTo(TARGET, 3000); off(); }, () => {}); }, 400);
-  setTimeout(() => { btn.classList.add('show'); if (!want) hint.classList.add('show'); }, 5800);
-  setTimeout(() => hint.classList.remove('show'), 12000);
+  const tryAuto = () => { if (want) return; const p = a.play(); if (p && p.then) p.then(() => { want = true; setUI(true); fadeTo(TARGET, 2500); off(); }, () => {}); };
+  tryAuto(); a.addEventListener('canplay', tryAuto, { once: true });
+  setTimeout(() => { btn.classList.add('show'); if (!want) hint.classList.add('show'); }, 900);
+  setTimeout(() => hint.classList.remove('show'), 9000);
   // quiet when the guest switches away, back when they return
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) { wasPlaying = want && !a.paused; if (wasPlaying) a.pause(); }

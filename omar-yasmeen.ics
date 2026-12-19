@@ -2,7 +2,7 @@ BEGIN:VCALENDAR
 VERSION:2.0
 PRODID:-//Omar and Yasmeen//Engagement//EN
 BEGIN:VEVENT
-UID:omar-yasmeen-engagement-20261225@mennaolama1.github.io
+UID:omar-yasmeen-engagement-20261225@omar-yasmeen-invitation.github.io
 DTSTAMP:20261219T000000Z
 DTSTART:20261225T120000Z
 DTEND:20261225T150000Z
